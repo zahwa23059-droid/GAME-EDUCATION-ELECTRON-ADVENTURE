@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Electron Adventure</title>
+<meta name="claude:search" content="Electron Adventure is a 2D side-scrolling chemistry adventure game about electron release (oxidation) for grade 10 students. Players run and jump with a Roblox-style avatar, answer 15 questions across 3 levels, and get a podium, leaderboard and downloadable certificate. Available in English and Indonesian.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0b1030;--cd:#161d4d;--tx:#f2f5ff;--ac:#00e5ff;--pk:#ff4fd8;--yl:#ffd93d;--gn:#3ddc84;--rd:#ff5c7a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:'Trebuchet MS',system-ui,sans-serif}
+body{background:radial-gradient(circle at 20% 0,#2a1a7a,var(--bg) 60%) fixed;min-height:100vh}
+.scr{display:none;max-width:980px;margin:0 auto;padding:14px}.scr.on{display:block}
+h1{font-size:clamp(30px,7vw,56px);margin:6px 0;background:linear-gradient(90deg,var(--ac),var(--pk),var(--yl));-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center;letter-spacing:2px}
+h2,h3,h4{margin:6px 0}.c{text-align:center}
+button{font:inherit;font-weight:700;color:#06112e;background:linear-gradient(180deg,var(--yl),#ffb02e);border:0;border-radius:14px;padding:11px 20px;margin:4px;cursor:pointer;box-shadow:0 4px 0 #b36b00;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b36b00}button.s{background:linear-gradient(180deg,var(--ac),#00a8d6);box-shadow:0 4px 0 #00718f}
+button.g{background:linear-gradient(180deg,#7dffb0,var(--gn));box-shadow:0 4px 0 #1d8a4f}button:disabled{opacity:.4}
+input[type=text],textarea{width:100%;font:inherit;padding:11px;border-radius:12px;border:2px solid var(--ac);background:#0c1445;color:var(--tx)}
+.cd{background:var(--cd);border:2px solid #2d3a9a;border-radius:18px;padding:14px;margin:10px 0}
+.fl span{display:inline-block;font-size:38px;animation:fl 3s ease-in-out infinite}.fl span:nth-child(2n){animation-delay:.7s}
+@keyframes fl{50%{transform:translateY(-12px) rotate(8deg)}}
+#hud{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700;font-size:14px}#hud>div{background:var(--cd);border-radius:10px;padding:5px 10px}
+#pbw{flex:1;min-width:120px;height:14px;background:#0c1445;border-radius:9px;overflow:hidden}#pb{height:100%;width:0;background:linear-gradient(90deg,var(--gn),var(--ac));transition:width .4s}
+#cv{width:100%;aspect-ratio:2/1;border-radius:16px;border:3px solid var(--ac);display:block;background:#000;touch-action:none}
+#tc{display:none;justify-content:space-between;margin-top:6px}#tc button{width:64px;height:58px;font-size:24px;padding:0}
+@media(pointer:coarse),(max-width:700px){#tc{display:flex}}
+.ov{position:fixed;inset:0;background:rgba(5,8,30,.8);display:none;align-items:flex-start;justify-content:center;overflow:auto;z-index:9;padding:14px}.ov.on{display:flex}
+.bx{background:#121a52;border:3px solid var(--ac);border-radius:20px;padding:16px;max-width:760px;width:100%;margin:auto}
+.hd{display:flex;justify-content:space-between;align-items:center}.bd{padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;color:#06112e}.b0{background:var(--gn)}.b1{background:var(--yl)}.b2{background:var(--rd)}
+.ph{background:#1d2780;border-radius:12px;padding:9px;margin:8px 0;font-weight:700}
+.reps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.rp{background:#0c1445;border-radius:12px;padding:9px;font-size:14px}.rp h4{color:var(--ac)}
+code{color:var(--yl);font-size:15px}.qq{font-size:18px;font-weight:700}.o{display:block;width:100%;text-align:left;background:#243099;color:#fff;box-shadow:0 3px 0 #0e1556}
+.fb{border-radius:12px;padding:10px;margin-top:8px}.fb.y{background:#0f5a37}.fb.n{background:#6a1d34}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #2d3a9a;text-align:left;font-size:14px}
+#pod{display:flex;align-items:flex-end;justify-content:center;gap:6px;height:190px}#pod div{width:30%;max-width:170px;text-align:center;border-radius:12px 12px 0 0;font-weight:700;padding-top:6px;overflow:hidden}
+#cert{width:100%;border-radius:10px;border:3px solid var(--yl)}
+.lg{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top,0px));z-index:12}.lg button{padding:6px 12px;font-size:13px}
+</style></head><body>
+<div class="lg"><button class="s" onclick="tl()">🌐 <span id="lb">EN</span></button></div>
+
+<div id="menu" class="scr on"><h1>ELECTRON ADVENTURE</h1>
+<div class="c fl"><span>⚗️</span><span>⚛️</span><span>🧪</span><span>🔬</span><span>🧲</span></div>
+<div class="c"><canvas id="pv" width="140" height="120"></canvas></div>
+<div class="cd"><b class="t">Mission: run, jump, collect energy orbs and answer 15 chemistry questions about ELECTRON RELEASE to reach the FINISH line!|Misi: berlari, melompat, ambil orb energi dan jawab 15 soal kimia tentang PELEPASAN ELEKTRON untuk mencapai garis FINISH!</b>
+<p><input type="text" id="nm" maxlength="30" placeholder="Your name|Nama kamu"></p></div>
+<div class="c"><button onclick="go()">▶ <span class="t">PLAY GAME|MAIN</span></button><button class="s" onclick="op('how')">❓ <span class="t">HOW TO PLAY|CARA BERMAIN</span></button><button class="g" onclick="showLB()">🏆 <span class="t">LEADERBOARD|PERINGKAT</span></button></div></div>
+
+<div id="learn" class="scr"><h2 class="c t">📘 Learn first!|📘 Belajar dulu!</h2>
+<div class="cd"><h3 id="lh"></h3><div id="lbd"></div>
+<div id="dm" style="display:none" class="c"><canvas id="at" width="300" height="150"></canvas><br><button class="s" onclick="rel()" id="rb"></button></div></div>
+<div class="c"><button class="s" id="pv2" onclick="sl(-1)">◀</button><span id="lc"></span><button class="s" id="nx" onclick="sl(1)"></button><button class="g" id="st" onclick="start()" style="display:none"></button></div></div>
+
+<div id="game" class="scr"><div id="hud"><div>⭐ <span id="sc">0</span></div><div>✅ <span id="ok">0</span></div><div>❌ <span id="no">0</span></div><div id="lv"></div><div>🪙 <span id="cn">0</span></div><div id="pbw"><div id="pb"></div></div><div id="pq"></div>
+<button class="s" style="padding:4px 10px;margin:0" onclick="tm()">🎵</button><input type="range" id="vo" min="0" max="1" step=".05" value=".5" style="width:70px" oninput="vol=+this.value;vl()"></div>
+<canvas id="cv" width="900" height="450"></canvas>
+<div id="tc"><div><button id="bl">◀</button><button id="br">▶</button></div><div><button class="s" id="bn">⚡</button><button class="g" id="bj">⬆</button></div></div>
+<p class="c" style="font-size:13px"><span class="t">← → / A D: move · ↑ / W / Space: jump · Shift: run · Touch the glowing orbs!|← → / A D: gerak · ↑ / W / Spasi: lompat · Shift: lari · Sentuh orb yang bercahaya!</span></p></div>
+
+<div id="end" class="scr"><h2 class="c t">🎉 FINISH! 🎉</h2><div class="cd c" id="rs"></div><div id="pod"></div>
+<div class="cd"><h3 class="t">🏆 Leaderboard|🏆 Papan Peringkat</h3><div id="lt"></div><small id="ln"></small></div>
+<div class="cd c"><canvas id="cert" width="1000" height="700"></canvas><br><button class="g" onclick="dl()">⬇ <span class="t">DOWNLOAD CERTIFICATE|UNDUH SERTIFIKAT</span></button></div>
+<div class="c"><button onclick="go()">🔁 <span class="t">PLAY AGAIN|MAIN LAGI</span></button><button class="s" onclick="menu()">🏠 <span class="t">MAIN MENU|MENU UTAMA</span></button></div></div>
+
+<div id="how" class="ov"><div class="bx"><h2 class="t">❓ How to play|❓ Cara bermain</h2><ol><li class="t">Move with arrows/WASD (or touch buttons). Hold Shift/⚡ to run, jump over spikes.|Bergerak dengan panah/WASD (atau tombol sentuh). Tahan Shift/⚡ untuk lari, lompati duri.</li><li class="t">Touch each glowing orb to open a question. You cannot skip questions.|Sentuh tiap orb bercahaya untuk membuka soal. Soal tidak bisa dilewati.</li><li class="t">Easy = 10 pts, Medium = 20, Hard = 30. Max 300 pts.|Mudah = 10 poin, Sedang = 20, Sulit = 30. Maksimal 300 poin.</li><li class="t">After 5 questions the door opens. Finish all 3 levels to reach FINISH.|Setelah 5 soal pintu terbuka. Selesaikan 3 level untuk mencapai FINISH.</li><li class="t">Rank = highest score, then fastest time.|Peringkat = skor tertinggi, lalu waktu tercepat.</li></ol><div class="c"><button onclick="cl('how')">OK</button></div></div></div>
+<div id="qm" class="ov"><div class="bx" id="qb"></div></div>
+<div id="lm" class="ov"><div class="bx"><div id="lmb"></div><div class="c"><button id="lmx">OK</button></div></div></div>
+<div id="lbm" class="ov"><div class="bx"><h3 class="t">🏆 Leaderboard|🏆 Papan Peringkat</h3><div id="lt2"></div><div class="c"><button onclick="cl('lbm')">OK</button></div></div></div>
+
+<script>
+const APPS_URL='PASTE_APPS_SCRIPT_URL_HERE';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let lang=0;const t=s=>{const p=String(s).split('|');return p[lang]??p[0]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const op=i=>$('#'+i).classList.add('on'),cl=i=>$('#'+i).classList.remove('on');
+function scr(i){$$('.scr').forEach(e=>e.classList.remove('on'));$('#'+i).classList.add('on');scrollTo(0,0)}
+$$('.t').forEach(e=>e.dataset.s=e.innerHTML);$('#nm').dataset.p=$('#nm').placeholder;
+function tl(){lang^=1;al()}
+function al(){$$('.t').forEach(e=>e.innerHTML=t(e.dataset.s));$('#nm').placeholder=t($('#nm').dataset.p);$('#lb').textContent=['EN','ID'][lang];
+$('#nx').textContent=t('NEXT ▶|LANJUT ▶');$('#st').textContent=t('🚀 START ADVENTURE|🚀 MULAI PETUALANGAN');$('#rb').textContent=t('⚡ Release electron|⚡ Lepas elektron');
+if($('#learn').classList.contains('on'))rs_();if(S.on)hud();if($('#qm').classList.contains('on'))rq();if($('#end').classList.contains('on'))endv();if($('#lbm').classList.contains('on'))showLB()}
+const ST=(k)=>{try{return localStorage.getItem(k)}catch(e){return null}},SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+$('#nm').value=ST('ea_name')||'';
+
+/* ===== audio ===== */
+let AC,MG,SG,mOn=true,vol=.5,duck=1,stp=0;const NF=n=>440*Math.pow(2,(n-69)/12);
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}MG=AC.createGain();MG.connect(AC.destination);SG=AC.createGain();SG.connect(AC.destination);setInterval(ms,230)}AC.state==='suspended'&&AC.resume();vl()}
+function vl(){if(AC){MG.gain.value=mOn?vol*.1*duck:0;SG.gain.value=vol*.3}}
+function bp(f,d,ty,g,dest,at){const o=AC.createOscillator(),e=AC.createGain(),t0=AC.currentTime+(at||0);o.type=ty;o.frequency.value=f;e.gain.setValueAtTime(g,t0);e.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(e);e.connect(dest);o.start(t0);o.stop(t0+d)}
+const CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],BS=[45,41,36,43];
+function ms(){if(!AC||!mOn||!S.on)return;const c=Math.floor(stp/8)%4,k=stp%8;bp(NF(CH[c][[0,1,2,1,0,1,2,1][k]]+12),.16,'square',.5,MG);if(k%4==0)bp(NF(BS[c]),.3,'triangle',1,MG);if(k==2||k==6)bp(NF(CH[c][2]+24),.1,'square',.25,MG);stp++}
+function sfx(k){if(!AC)return;const m={ok:[[72,76,79,84],'square'],bad:[[55,50,45],'sawtooth'],coin:[[88,95],'square'],lv:[[60,64,67,72,76,79],'square'],win:[[72,76,79,84,79,84,88,91],'square'],jump:[[70,76],'square']}[k];m[0].forEach((n,i)=>bp(NF(n),.14,m[1],.6,SG,i*.08))}
+function tm(){ac();mOn=!mOn;vl()}
+
+/* ===== learning ===== */
+const SL=[
+['⚛️ What is an electron?|⚛️ Apa itu elektron?','An <b>electron</b> (e⁻) is a tiny particle with charge <b>−1</b> that moves around the nucleus. Protons (+1) stay in the nucleus. A neutral atom has <b>protons = electrons</b>.|<b>Elektron</b> (e⁻) adalah partikel sangat kecil bermuatan <b>−1</b> yang bergerak mengelilingi inti. Proton (+1) berada di inti. Atom netral punya <b>proton = elektron</b>.'],
+['⚡ Electron release|⚡ Pelepasan elektron','Atoms, especially metals, can <b>release electrons</b> from their outer shell. Press the button to watch sodium release one electron!<br><code>Na → Na⁺ + e⁻</code>|Atom, terutama logam, dapat <b>melepaskan elektron</b> dari kulit terluarnya. Tekan tombol untuk melihat natrium melepas satu elektron!<br><code>Na → Na⁺ + e⁻</code>'],
+['➕ Positive ion (cation)|➕ Ion positif (kation)','Na: 11 protons, 11 electrons → after release: 11 protons, 10 electrons. Protons are <b>more</b> than electrons, so the charge is +1.<br><code>Mg → Mg²⁺ + 2e⁻</code> (12p⁺ vs 10e⁻ = +2)|Na: 11 proton, 11 elektron → setelah melepas: 11 proton, 10 elektron. Proton <b>lebih banyak</b> dari elektron, sehingga muatannya +1.<br><code>Mg → Mg²⁺ + 2e⁻</code> (12p⁺ vs 10e⁻ = +2)'],
+['🔥 Oxidation|🔥 Oksidasi','<b>Oxidation = release of electrons.</b> The substance that releases electrons is oxidized. Remember: <i>OIL – Oxidation Is Loss</i>.|<b>Oksidasi = pelepasan elektron.</b> Zat yang melepas elektron mengalami oksidasi. Ingat: <i>OIL – Oxidation Is Loss</i>.'],
+['🔢 Oxidation number|🔢 Bilangan oksidasi','When an atom releases electrons, its oxidation number <b>increases</b>.<br>Na: 0 → +1 &nbsp; Mg: 0 → +2 &nbsp; Al: 0 → +3|Ketika atom melepas elektron, bilangan oksidasinya <b>naik</b>.<br>Na: 0 → +1 &nbsp; Mg: 0 → +2 &nbsp; Al: 0 → +3'],
+['🌍 Everyday life|🌍 Kehidupan sehari-hari','🔩 <b>Rusting</b>: iron releases electrons <code>Fe → Fe²⁺ + 2e⁻</code><br>🔋 <b>Battery</b>: zinc releases electrons <code>Zn → Zn²⁺ + 2e⁻</code><br>🎆 <b>Metal reactions</b>: magnesium burns <code>Mg → Mg²⁺ + 2e⁻</code>|🔩 <b>Korosi</b>: besi melepas elektron <code>Fe → Fe²⁺ + 2e⁻</code><br>🔋 <b>Baterai</b>: seng melepas elektron <code>Zn → Zn²⁺ + 2e⁻</code><br>🎆 <b>Reaksi logam</b>: magnesium terbakar <code>Mg → Mg²⁺ + 2e⁻</code>'],
+['📝 Half-reaction equations|📝 Persamaan setengah reaksi','Write the atom, an arrow, the ion and the released electrons. Atoms and <b>charges</b> must balance on both sides:<br><code>Na → Na⁺ + e⁻</code><br><code>Mg → Mg²⁺ + 2e⁻</code>|Tulis atom, panah, ion dan elektron yang dilepas. Jumlah atom dan <b>muatan</b> harus setara di kedua ruas:<br><code>Na → Na⁺ + e⁻</code><br><code>Mg → Mg²⁺ + 2e⁻</code>'],
+['🔭 3 representations|🔭 3 representasi','👀 <b>Macroscopic</b>: what we see – a shiny Mg ribbon burns with white light.<br>⚛️ <b>Microscopic</b>: particles – Mg (12p⁺,12e⁻) loses 2e⁻ → Mg²⁺ (12p⁺,10e⁻).<br>🧪 <b>Symbolic</b>: symbols – <code>Mg → Mg²⁺ + 2e⁻</code>. Every question uses all three!|👀 <b>Makroskopik</b>: yang terlihat – pita Mg mengilap terbakar dengan cahaya putih.<br>⚛️ <b>Mikroskopik</b>: partikel – Mg (12p⁺,12e⁻) melepas 2e⁻ → Mg²⁺ (12p⁺,10e⁻).<br>🧪 <b>Simbolik</b>: lambang – <code>Mg → Mg²⁺ + 2e⁻</code>. Setiap soal memakai ketiganya!']];
+let si=0,ex=0,exT=0;
+function menu(){S.on=0;scr('menu')}
+function go(){ac();const n=$('#nm').value.trim();if(!n){$('#nm').focus();$('#nm').style.borderColor='#ff5c7a';return}name=n.slice(0,30);SS('ea_name',name);si=0;scr('learn');rs_()}
+let name='';
+function sl(d){si=Math.max(0,Math.min(SL.length-1,si+d));rs_()}
+function rs_(){const s=SL[si];$('#lh').textContent=t(s[0]);$('#lbd').innerHTML=t(s[1]);$('#lc').textContent=` ${si+1}/${SL.length} `;$('#pv2').disabled=!si;const l=si==SL.length-1;$('#nx').style.display=l?'none':'';$('#st').style.display=l?'':'none';$('#dm').style.display=si==1||si==2?'block':'none';ex=0}
+function rel(){ex=1;exT=0}
+function drawAt(){const c=$('#at').getContext('2d');c.clearRect(0,0,300,150);if($('#dm').style.display=='none')return;const T=Date.now()/500;c.fillStyle='#ff5c7a';c.beginPath();c.arc(110,75,18,0,7);c.fill();c.fillStyle='#fff';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText('11p⁺',110,79);c.strokeStyle='#4fc3ff55';c.beginPath();c.arc(110,75,45,0,7);c.stroke();
+const n=ex?10:11;for(let i=0;i<n;i++){const a=T*(i<2?2:1)+i*6.28/(i<2?2:i<10?8:1),r=i<2?25:45;let x=110+Math.cos(a)*r,y=75+Math.sin(a)*r*(i<2?1:.9);if(i==10&&!ex){a2=T}c.fillStyle='#4fc3ff';c.beginPath();c.arc(x,y,5,0,7);c.fill()}
+if(ex){exT=Math.min(exT+1,60);const x=110+45+exT*2.2;c.fillStyle='#ffd93d';c.beginPath();c.arc(x,75-exT*.4,6,0,7);c.fill();c.fillText('e⁻',x,60-exT*.4)}
+c.fillStyle='#fff';c.font='bold 15px sans-serif';c.fillText(ex?'Na⁺ (11p⁺ , 10e⁻) = +1':'Na (11p⁺ , 11e⁻) = 0',150,142)}
+let a2;
+
+/* ===== questions ===== */
+const TY=['mc','tf','mc','tf','es','mc','tf','mc','es','tf','mc','tf','es','mc','es'];
+const Q=[
+['🧂 Freshly cut sodium (Na) quickly turns dull in air.|🧂 Logam natrium (Na) yang baru dipotong cepat kusam di udara.','A shiny silver cut surface becomes dull white within seconds.|Permukaan potongan yang mengilap keperakan menjadi putih kusam dalam hitungan detik.',['Na',11,11,1],'Na → Na⁺ + e⁻','When a Na atom releases 1 electron, why does it become a positive ion?|Ketika atom Na melepas 1 elektron, mengapa ia menjadi ion positif?',['It has 11 protons (+) but only 10 electrons (−)|Ia punya 11 proton (+) tetapi hanya 10 elektron (−)','It gains one extra proton|Ia mendapat satu proton tambahan','Its neutrons turn into electrons|Neutronnya berubah menjadi elektron','It receives an electron from the air|Ia menerima elektron dari udara'],0,'Releasing an electron leaves more protons (11+) than electrons (10−), so the net charge is +1: Na⁺. Protons stay in the nucleus.|Melepas elektron membuat proton (11+) lebih banyak dari elektron (10−), muatan bersih +1: Na⁺. Proton tetap di inti.'],
+['🎆 Sparklers and fireworks burn magnesium (Mg) with dazzling white light.|🎆 Kembang api memakai magnesium (Mg) yang menyala putih terang.','Grey Mg ribbon burns with a blinding white flame and leaves white ash (MgO).|Pita Mg abu-abu terbakar dengan nyala putih menyilaukan dan meninggalkan abu putih (MgO).',['Mg',12,12,2],'2Mg + O₂ → 2MgO ; Mg → Mg²⁺ + 2e⁻','TRUE or FALSE: Each Mg atom releases 2 electrons, so it is oxidized and becomes Mg²⁺.|BENAR atau SALAH: Setiap atom Mg melepas 2 elektron sehingga teroksidasi dan menjadi Mg²⁺.',0,true,'True. Mg (12p⁺,12e⁻) releases 2e⁻ → Mg²⁺ (12p⁺,10e⁻). Releasing electrons = oxidation.|Benar. Mg (12p⁺,12e⁻) melepas 2e⁻ → Mg²⁺ (12p⁺,10e⁻). Pelepasan elektron = oksidasi.'],
+['🥄 A silver spoon touched by egg turns black.|🥄 Sendok perak yang terkena telur menjadi hitam.','The shiny spoon gets a black layer (Ag₂S) on its surface.|Sendok mengilap tertutup lapisan hitam (Ag₂S).',['Ag',47,47,1],'4Ag + O₂ + 2H₂S → 2Ag₂S + 2H₂O ; Ag → Ag⁺ + e⁻','Which statement describes oxidation in Ag → Ag⁺ + e⁻?|Pernyataan mana yang menjelaskan oksidasi pada Ag → Ag⁺ + e⁻?',['Ag releases an electron|Ag melepas elektron','Ag gains an electron|Ag menerima elektron','Ag gains a proton|Ag menerima proton','Ag loses a neutron|Ag kehilangan neutron'],0,'Oxidation = release of electrons (OIL). Ag lost 1e⁻ and became Ag⁺.|Oksidasi = pelepasan elektron (OIL). Ag kehilangan 1e⁻ dan menjadi Ag⁺.'],
+['🔋 A zinc-carbon battery powers a TV remote.|🔋 Baterai seng-karbon menyalakan remote TV.','The zinc casing slowly thins and may leak as the battery is used.|Casing seng perlahan menipis dan bisa bocor seiring pemakaian.',['Zn',30,30,2],'Zn → Zn²⁺ + 2e⁻','TRUE or FALSE: When Zn releases electrons it becomes a negative ion (anion).|BENAR atau SALAH: Ketika Zn melepas elektron, ia menjadi ion negatif (anion).',0,false,'False. Losing 2e⁻ leaves 30 protons vs 28 electrons → Zn²⁺, a positive ion (cation).|Salah. Kehilangan 2e⁻ menyisakan 30 proton vs 28 elektron → Zn²⁺, ion positif (kation).'],
+['🍳 Aluminium foil and pans are common in kitchens.|🍳 Foil dan panci aluminium umum di dapur.','Shiny Al slowly gets a dull whitish layer (Al₂O₃) in air.|Al mengilap perlahan tertutup lapisan putih kusam (Al₂O₃) di udara.',['Al',13,13,3],'Al → Al³⁺ + 3e⁻','How many electrons does one Al atom release to form Al³⁺? Explain the charge using protons and electrons.|Berapa elektron yang dilepas satu atom Al menjadi Al³⁺? Jelaskan muatannya dengan proton dan elektron.',0,0,'3 electrons. Al (13p⁺,13e⁻) → Al³⁺ (13p⁺,10e⁻): 13 protons − 10 electrons = +3.|3 elektron. Al (13p⁺,13e⁻) → Al³⁺ (13p⁺,10e⁻): 13 proton − 10 elektron = +3.',null,[['3','three','tiga'],['proton'],['electron','elektron','e-']]],
+['🚢 A ship hull in seawater gets rusty.|🚢 Lambung kapal di air laut berkarat.','Grey iron turns into flaky red-brown rust when wet.|Besi abu-abu berubah menjadi karat coklat kemerahan yang rapuh saat basah.',['Fe',26,26,3],'4Fe + 3O₂ → 2Fe₂O₃ ; Fe → Fe³⁺ + 3e⁻','In 4Fe + 3O₂ → 2Fe₂O₃, which species is oxidized?|Pada 4Fe + 3O₂ → 2Fe₂O₃, zat apa yang teroksidasi?',['Fe, because it releases electrons|Fe, karena melepas elektron','O₂, because it releases electrons|O₂, karena melepas elektron','Fe₂O₃, because it is the product|Fe₂O₃, karena merupakan produk','Nothing is oxidized|Tidak ada yang teroksidasi'],0,'Fe goes 0 → +3 (releases 3e⁻ each), so Fe is oxidized; O₂ takes the electrons.|Fe berubah 0 → +3 (melepas 3e⁻ tiap atom) sehingga Fe teroksidasi; O₂ menerima elektron.'],
+['🔬 A science class puts copper wire in silver nitrate solution.|🔬 Kelas IPA memasukkan kawat tembaga ke larutan perak nitrat.','Silvery crystals grow on the wire and the solution slowly turns blue.|Kristal keperakan tumbuh pada kawat dan larutan perlahan menjadi biru.',['Cu',29,29,2],'Cu + 2Ag⁺ → Cu²⁺ + 2Ag ; Cu → Cu²⁺ + 2e⁻','TRUE or FALSE: Cu is oxidized because each Cu atom releases 2 electrons, taken by 2 Ag⁺ ions.|BENAR atau SALAH: Cu teroksidasi karena tiap atom Cu melepas 2 elektron yang diterima 2 ion Ag⁺.',0,true,'True. Cu → Cu²⁺ + 2e⁻ (blue Cu²⁺). Each Ag⁺ takes 1e⁻ to form silvery Ag.|Benar. Cu → Cu²⁺ + 2e⁻ (Cu²⁺ biru). Tiap Ag⁺ menerima 1e⁻ menjadi Ag keperakan.'],
+['🧼 Acid cleaners fizz on zinc surfaces.|🧼 Pembersih asam berbusa pada permukaan seng.','Zinc granules in HCl give off gas bubbles and slowly shrink.|Butiran seng dalam HCl melepas gelembung gas dan perlahan mengecil.',['Zn',30,30,2],'Zn + 2HCl → ZnCl₂ + H₂ ; Zn → Zn²⁺ + 2e⁻','How many electrons are released in total when 3 Zn atoms react completely?|Berapa total elektron yang dilepas ketika 3 atom Zn bereaksi sempurna?',['2','3','6','12'],2,'Each Zn releases 2e⁻, so 3 × 2 = 6 electrons.|Tiap Zn melepas 2e⁻, jadi 3 × 2 = 6 elektron.'],
+['🦴 Calcium is in bones; as a pure metal it reacts with water.|🦴 Kalsium ada di tulang; sebagai logam murni ia bereaksi dengan air.','Grey Ca granules fizz in water, bubbles form and the water turns cloudy white.|Butiran Ca abu-abu berbuih dalam air, muncul gelembung dan air menjadi putih keruh.',['Ca',20,20,2],'Ca + 2H₂O → Ca(OH)₂ + H₂','Write the half-reaction of Ca releasing electrons (use Ca²⁺ and e⁻). Format example: Na → Na⁺ + e⁻|Tulis setengah reaksi Ca melepas elektron (gunakan Ca²⁺ dan e⁻). Contoh format: Na → Na⁺ + e⁻',0,0,'Ca → Ca²⁺ + 2e⁻ (Ca: 0 → +2, oxidized).|Ca → Ca²⁺ + 2e⁻ (Ca: 0 → +2, teroksidasi).','ca>ca2++2e'],
+['🧂 Table salt can be made by burning sodium in chlorine gas.|🧂 Garam dapur dapat dibuat dengan membakar natrium dalam gas klor.','Shiny soft metal + yellow-green gas → white salt crystals.|Logam lunak mengilap + gas kuning-kehijauan → kristal garam putih.',['Na',11,11,1],'2Na + Cl₂ → 2NaCl ; Na → Na⁺ + e⁻','TRUE or FALSE: In 2Na + Cl₂ → 2NaCl, each Na atom releases 2 electrons and becomes Na²⁺.|BENAR atau SALAH: Pada 2Na + Cl₂ → 2NaCl, tiap atom Na melepas 2 elektron dan menjadi Na²⁺.',0,false,'False. Each Na releases only 1e⁻ → Na⁺ (2 Na atoms release 2e⁻ in total, taken by Cl₂).|Salah. Tiap Na hanya melepas 1e⁻ → Na⁺ (2 atom Na melepas total 2e⁻ yang diterima Cl₂).'],
+['🔵 A zinc strip in blue copper(II) sulfate gets a red-brown coating.|🔵 Lempeng seng dalam larutan tembaga(II) sulfat biru terlapisi merah-kecoklatan.','The blue colour fades and red-brown Cu forms on the strip.|Warna biru memudar dan Cu merah-kecoklatan terbentuk pada lempeng.',['Zn',30,30,2],'Zn + Cu²⁺ → Zn²⁺ + Cu','Which oxidation-number change shows the release of electrons?|Perubahan bilangan oksidasi mana yang menunjukkan pelepasan elektron?',['Zn: 0 → +2','Cu: +2 → 0','Zn: +2 → 0','Cu: 0 → +2'],0,'Oxidation = oxidation number increases. Zn: 0 → +2 (releases 2e⁻). Cu²⁺: +2 → 0 is reduction.|Oksidasi = bilangan oksidasi naik. Zn: 0 → +2 (melepas 2e⁻). Cu²⁺: +2 → 0 adalah reduksi.'],
+['🏗️ Aluminium window frames form a protective oxide layer.|🏗️ Bingkai jendela aluminium membentuk lapisan oksida pelindung.','Shiny Al slowly dulls as a thin white oxide coat forms.|Al mengilap perlahan kusam karena lapisan oksida putih tipis terbentuk.',['Al',13,13,3],'4Al + 3O₂ → 2Al₂O₃ ; Al → Al³⁺ + 3e⁻','TRUE or FALSE: In 4Al + 3O₂ → 2Al₂O₃, the 4 Al atoms release 4 electrons in total.|BENAR atau SALAH: Pada 4Al + 3O₂ → 2Al₂O₃, 4 atom Al melepas total 4 elektron.',0,false,'False. Each Al: 0 → +3 (3e⁻). 4 × 3 = 12 electrons, accepted by 3 O₂ (3 × 4e⁻).|Salah. Tiap Al: 0 → +3 (3e⁻). 4 × 3 = 12 elektron, diterima 3 O₂ (3 × 4e⁻).'],
+['🔩 An iron nail is dipped in blue CuSO₄ solution.|🔩 Paku besi dicelupkan ke larutan CuSO₄ biru.','The nail gets a red-brown coating and the blue solution turns pale green.|Paku terlapisi merah-kecoklatan dan larutan biru menjadi hijau pucat.',['Fe',26,26,2],'Fe + Cu²⁺ → Fe²⁺ + Cu','Write the half-reaction of the substance that releases electrons, then state its oxidation-number change (use 0 and +2).|Tulis setengah reaksi zat yang melepas elektron, lalu nyatakan perubahan bilangan oksidasinya (gunakan 0 dan +2).',0,0,'Fe → Fe²⁺ + 2e⁻ ; oxidation number of Fe: 0 → +2. Fe is oxidized (Cu²⁺ takes the electrons).|Fe → Fe²⁺ + 2e⁻ ; bilangan oksidasi Fe: 0 → +2. Fe teroksidasi (Cu²⁺ menerima elektron).','fe>fe2++2e',[['0'],['+2']]],
+['📱 A phone battery powers your phone while you scroll.|📱 Baterai ponsel menyuplai daya saat kamu scrolling.','The phone works and warms slightly; the battery % drops.|Ponsel menyala dan sedikit hangat; persentase baterai turun.',['Li',3,3,1],'Li → Li⁺ + e⁻','Which analysis of Li → Li⁺ + e⁻ is correct?|Analisis mana yang benar tentang Li → Li⁺ + e⁻?',['Li is oxidized (0 → +1); the electron flows through the external circuit|Li teroksidasi (0 → +1); elektron mengalir lewat rangkaian luar','Li is reduced (0 → +1) because charge increases|Li tereduksi (0 → +1) karena muatan naik','Li is oxidized (+1 → 0) because it gains an electron|Li teroksidasi (+1 → 0) karena menerima elektron','Li⁺ has fewer protons than Li|Li⁺ punya proton lebih sedikit dari Li'],0,'Li (3p⁺,3e⁻) → Li⁺ (3p⁺,2e⁻): oxidation number rises 0 → +1 = oxidation. The released electron powers your phone.|Li (3p⁺,3e⁻) → Li⁺ (3p⁺,2e⁻): bilangan oksidasi naik 0 → +1 = oksidasi. Elektron yang dilepas menyalakan ponsel.'],
+['📸 Old camera flashes burned magnesium in a quick bright flash.|📸 Lampu kilat kamera lama membakar magnesium dalam kilatan terang.','A brilliant white flash, and white powder (MgO) is left.|Kilatan putih menyilaukan dan tersisa serbuk putih (MgO).',['Mg',12,12,2],'Mg → Mg²⁺ + 2e⁻','State the number of protons and electrons in Mg²⁺ and explain why its charge is +2.|Sebutkan jumlah proton dan elektron pada Mg²⁺ dan jelaskan mengapa muatannya +2.',0,0,'Mg²⁺ has 12 protons and 10 electrons. 12(+) + 10(−) = +2: 2 more protons than electrons.|Mg²⁺ punya 12 proton dan 10 elektron. 12(+) + 10(−) = +2: proton 2 lebih banyak dari elektron.',null,[['12'],['10'],['proton'],['electron','elektron','e-']]]];
+const QS=Q.map((q,i)=>({ty:TY[i],lv:Math.floor(i/5),ph:q[0],ma:q[1],m:q[2],sy:q[3],q:q[4],o:q[5],a:q[6],ex:q[7],h:q[8],g:q[9]}));
+
+function micro(m){const[s,p,e,l]=m,su=['','','²','³'][l]||'',ion=s+su+'⁺',a=(cx,l1,l2)=>`<circle cx="${cx}" cy="38" r="30" fill="#1b2a7a" stroke="#4fc3ff" stroke-dasharray="3 3"/><circle cx="${cx}" cy="38" r="15" fill="#ff5c7a"/><text x="${cx}" y="42" font-size="10" fill="#fff" text-anchor="middle">${p}p⁺</text><text x="${cx}" y="84" font-size="11" fill="#cfe" text-anchor="middle">${l1}</text><text x="${cx}" y="97" font-size="11" fill="#4fc3ff" text-anchor="middle">${l2}</text>`;
+let d='';for(let i=0;i<l;i++)d+=`<circle cx="${262+i*14}" cy="${34-i*4}" r="6" fill="#ffd93d"><animate attributeName="cx" values="${252+i*14};${275+i*14};${252+i*14}" dur="2s" repeatCount="indefinite"/></circle>`;
+return`<svg viewBox="0 0 320 102" width="100%">${a(38,s,e+'e⁻')}<text x="100" y="42" fill="#fff" font-size="22" text-anchor="middle">→</text>${a(160,ion,(e-l)+'e⁻')}<text x="225" y="40" fill="#fff" font-size="16" text-anchor="middle">+</text>${d}<text x="275" y="84" font-size="11" fill="#ffd93d" text-anchor="middle">${l}e⁻ ⚡</text></svg><small>${t(`Before: ${p}p⁺ = ${e}e⁻ (neutral). After: ${p}p⁺ vs ${e-l}e⁻ → charge +${l}.|Sebelum: ${p}p⁺ = ${e}e⁻ (netral). Sesudah: ${p}p⁺ vs ${e-l}e⁻ → muatan +${l}.`)}</small>`}
+
+/* ===== game ===== */
+const W=900,H=450,G=380,LEN=2700,cv=$('#cv'),X=cv.getContext('2d');
+const LV=[{n:'Level 1 · EASY – Electron Beginner World|Level 1 · MUDAH – Dunia Pemula Elektron',sky:['#6fd6ff','#d8fbff'],gr:'#59d98e',gd:'#2e9e60',sp:[760,1200,2080],pf:[[620,300,110],[1060,290,120],[1620,300,110]]},
+{n:'Level 2 · MEDIUM – Electron Challenge World|Level 2 · SEDANG – Dunia Tantangan Elektron',sky:['#ff9e5e','#ffe9b8'],gr:'#9aa4b8',gd:'#5a6478',sp:[700,780,1150,1300,1700,2050,2150],pf:[[620,300,100],[1050,280,110],[1500,300,100],[1950,290,110]]},
+{n:'Level 3 · HARD – Electron Master World|Level 3 · SULIT – Dunia Master Elektron',sky:['#140a4a','#5b2a9e'],gr:'#2b3bd6',gd:'#16206e',sp:[650,720,1100,1180,1350,1650,1730,2050,2130,2300],pf:[[580,310,90],[1020,290,90],[1450,260,90],[1850,300,90],[2200,280,90]]}];
+const OX=[500,950,1400,1850,2250],I={l:0,r:0,j:0,run:0};
+let S={on:0},P,cur,cam=0,parts=[],coins=[],tick=0,qi=0,R=null,t0=0;
+function newS(){S={on:1,score:0,ok:0,no:0,lvl:0,k:0,res:[],cn:0,st:'play',t0:Date.now()}}
+function start(){newS();cl('how');scr('game');loadL(0);if(!S.loop){S.loop=1}hud();ac();duck=1;vl()}
+function loadL(l){S.lvl=l;S.k=0;cur=LV[l];P={x:60,y:G,vx:0,vy:0,on:1,f:1,ph:0,inv:0};coins=[];for(let x=300;x<LEN-200;x+=130)if(!OX.some(o=>Math.abs(o-x)<60)&&!cur.sp.some(s=>Math.abs(s-x)<70))coins.push([x,G-34,1]);cur.pf.forEach(p=>coins.push([p[0]+p[2]/2,p[1]-34,1]));parts=[];S.st='play';hud()}
+function hud(){$('#sc').textContent=S.score;$('#ok').textContent=S.ok;$('#no').textContent=S.no;$('#cn').textContent=S.cn;$('#lv').textContent=t('Lv|Lv')+' '+(S.lvl+1)+'/3 '+[0,1,2].map(i=>i<S.lvl||(S.done&&1)?'🔓':'🔒').join('');$('#pq').textContent=S.res.length+'/15';$('#pb').style.width=S.res.length/15*100+'%'}
+const ky=(e,v)=>{const c=e.code;if(c=='ArrowLeft'||c=='KeyA')I.l=v;if(c=='ArrowRight'||c=='KeyD')I.r=v;if(c=='ArrowUp'||c=='KeyW'||c=='Space')I.j=v;if(c.startsWith('Shift'))I.run=v;if(S.on&&['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(c)&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))e.preventDefault()};
+addEventListener('keydown',e=>ky(e,1));addEventListener('keyup',e=>ky(e,0));
+[['bl','l'],['br','r'],['bj','j'],['bn','run']].forEach(([b,k])=>{const e=$('#'+b);e.addEventListener('pointerdown',ev=>{ev.preventDefault();I[k]=1});['pointerup','pointerleave','pointercancel'].forEach(n=>e.addEventListener(n,()=>I[k]=0))});
+function upd(){const p=P;if(S.st=='win'){p.ph+=.3;if(p.on){p.vy=-9;p.on=0}p.vy+=.5;p.y+=p.vy;if(p.y>=G){p.y=G;p.on=1}return}
+if(S.st!='play')return;const sp=I.run?5.4:3.3,py=p.y;p.vx=(I.r-I.l)*sp;if(p.vx){p.f=p.vx>0?1:-1;p.ph+=p.on?(I.run?.3:.2):.1}
+if(I.j&&p.on){p.vy=-13.2;p.on=0;sfx('jump')}p.vy+=.7;p.x=Math.max(20,Math.min(LEN+20,p.x+p.vx));p.y+=p.vy;p.on=0;if(p.y>=G){p.y=G;p.vy=0;p.on=1}
+cur.pf.forEach(f=>{if(p.vy>=0&&p.x+10>f[0]&&p.x-10<f[0]+f[2]&&p.y>=f[1]&&py<=f[1]+1){p.y=f[1];p.vy=0;p.on=1}});
+if(p.inv>0)p.inv--;else cur.sp.forEach(s=>{if(Math.abs(p.x-s)<20&&p.y>G-20){p.inv=70;p.vy=-9;p.x=Math.max(30,p.x-120);sfx('bad')}});
+coins.forEach(c=>{if(c[2]&&Math.abs(p.x-c[0])<22&&Math.abs(p.y-24-c[1])<36){c[2]=0;S.cn++;sfx('coin');hud()}});
+if(S.k<5&&Math.abs(p.x-OX[S.k])<24){openQ(S.lvl*5+S.k)}
+if(S.k==5&&p.x>LEN-30){if(S.lvl<2)lvDone();else win()}}
+function lvDone(){S.st='lm';sfx('lv');duck=.4;vl();$('#lmb').innerHTML=`<h2 class="c">🔓 ${t('Level complete!|Level selesai!')}</h2><p class="c">${t('Score|Skor')}: <b>${S.score}</b> · ${t('Next|Berikutnya')}: ${t(LV[S.lvl+1].n)}</p>`;$('#lmx').textContent=t('Continue ▶|Lanjut ▶');$('#lmx').onclick=()=>{cl('lm');duck=1;vl();loadL(S.lvl+1)};op('lm')}
+function win(){S.st='win';S.done=1;sfx('win');S.wt=0;for(let i=0;i<160;i++)parts.push([P.x,150,(Math.random()-.5)*9,-Math.random()*8,['#ffd93d','#ff4fd8','#00e5ff','#3ddc84'][i%4]]);hud()}
+
+/* ===== drawing ===== */
+function limb(x,y,w,h,a,c){X.save();X.translate(x,y);X.rotate(a);X.fillStyle=c;X.fillRect(-w/2,0,w,h);X.restore()}
+function av(x,y,ph,st,f,col,flash){X.save();X.translate(x,y);X.scale(f*.9,.9);if(flash&&Math.floor(Date.now()/80)%2)X.globalAlpha=.4;const s=Math.sin(ph)*.8,j=st=='jump';
+limb(-6,-20,9,20,j?-.5:s,'#2b3bd6');limb(6,-20,9,20,j?.5:-s,'#2b3bd6');limb(-15,-42,8,20,st=='win'?3.3:j?-2.6:-s,'#ffd23f');X.fillStyle=col;X.fillRect(-11,-44,22,25);limb(15,-42,8,20,st=='win'?-3.3:j?2.6:s,'#ffd23f');
+X.fillStyle='#ffd23f';X.fillRect(-9,-62,18,18);X.fillStyle='#111';X.fillRect(0,-56,3,4);X.fillRect(5,-56,3,4);X.fillRect(1,-49,6,2);X.restore()}
+function deco(){const l=S.lvl,c=cam;if(l==0)for(let i=0;i<9;i++){const x=i*330-c*.4%330*0+(-c*.4%330);X.fillStyle='#ffffff88';X.fillRect(x,230,50,150);X.fillStyle=['#ff4fd8','#00e5ff','#ffd93d'][i%3]+'bb';X.beginPath();X.arc(x+25,250,22,0,7);X.fill()}
+else if(l==1)for(let i=0;i<9;i++){const x=i*300+(-c*.4%300);X.fillStyle='#4a3a4e';X.fillRect(x,220,110,160);X.fillRect(x+80,150,20,80);X.fillStyle='#ffffff66';X.beginPath();X.arc(x+90,130-Date.now()/80%40,16,0,7);X.fill();X.fillStyle='#ffd93d';X.fillRect(x+15,250,16,16);X.fillRect(x+55,250,16,16)}
+else{X.strokeStyle='#00e5ff44';for(let i=0;i<30;i++){X.beginPath();X.moveTo(i*60-c*.3%60,200);X.lineTo(i*60-c*.3%60,H);X.stroke()}for(let i=0;i<8;i++){const x=i*340-c*.4%340;X.fillStyle='#1f1a7a';X.fillRect(x,200,60,180);X.fillStyle='#ff4fd8';X.fillRect(x+10,210,40,6)}}}
+function draw(){tick++;const l=S.lvl,g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,cur.sky[0]);g.addColorStop(1,cur.sky[1]);X.fillStyle=g;X.fillRect(0,0,W,H);deco();
+cam=Math.max(0,Math.min(LEN+60-W,P.x-W*.4));X.save();X.translate(-cam,0);
+X.fillStyle=cur.gr;X.fillRect(cam,G,W,H-G);X.fillStyle=cur.gd;for(let x=Math.floor(cam/60)*60;x<cam+W+60;x+=60)X.fillRect(x,G,3,H-G);
+cur.pf.forEach(f=>{X.fillStyle=cur.gd;X.fillRect(f[0],f[1],f[2],14);X.fillStyle='#ff8bd1';X.fillRect(f[0],f[1],f[2],6)});
+X.fillStyle='#ff5c7a';cur.sp.forEach(s=>{X.beginPath();X.moveTo(s-17,G);X.lineTo(s,G-26);X.lineTo(s+17,G);X.fill()});
+coins.forEach(c=>{if(c[2]){X.fillStyle='#ffd93d';X.beginPath();X.ellipse(c[0],c[1]+Math.sin(tick/10)*3,7*Math.abs(Math.cos(tick/20))+2,9,0,0,7);X.fill()}});
+for(let i=S.k;i<5;i++){const x=OX[i],b=Math.sin(tick/12+i)*6;X.fillStyle='rgba(0,229,255,.18)';X.fillRect(x-22,0,44,G);X.fillStyle='#00e5ff';X.beginPath();X.arc(x,G-60+b,20,0,7);X.fill();X.fillStyle='#fff';X.font='bold 20px sans-serif';X.textAlign='center';X.fillText('?',x,G-53+b)}
+const dx=LEN,op_=S.k==5;X.fillStyle=op_?'#3ddc84':'#555';X.fillRect(dx,G-110,50,110);X.fillStyle='#111';X.fillRect(dx+8,G-100,34,100);if(op_){X.fillStyle='#ffd93d';X.fillRect(dx+8,G-100,34,100);X.shadowColor='#ffd93d';X.shadowBlur=20}X.shadowBlur=0;X.fillStyle='#fff';X.font='bold 14px sans-serif';X.fillText(S.lvl==2?'🏁 FINISH':(op_?'EXIT':'🔒'),dx+25,G-118);
+const st=S.st=='win'?'win':P.on?(Math.abs(P.vx)>0?'walk':'idle'):'jump';
+av(P.x,P.y,P.ph,st,P.f,['#ff4fd8','#00e5ff','#3ddc84'][S.lvl],P.inv>0);X.fillStyle='#fff';X.font='bold 12px sans-serif';X.textAlign='center';X.fillText(name,P.x,P.y-72);
+parts.forEach(p=>{p[0]+=p[2];p[1]+=p[3];p[3]+=.25;X.fillStyle=p[4];X.fillRect(p[0],p[1],5,5)});parts=parts.filter(p=>p[1]<H);X.restore();
+X.fillStyle='rgba(0,0,0,.35)';X.fillRect(0,0,W,26);X.fillStyle='#fff';X.font='bold 13px sans-serif';X.textAlign='left';X.fillText(t(cur.n),8,18);
+if(S.st=='win'){X.fillStyle='#ffd93d';X.font='bold 64px sans-serif';X.textAlign='center';X.fillText('🏁 FINISH! 🏁',W/2,200);if(++S.wt>200){S.st='done';endGame()}}}
+function loop(){if(S.on){upd();if($('#game').classList.contains('on'))draw()}drawAt();requestAnimationFrame(loop)}
+newS();S.on=0;cur=LV[0];P={x:0,y:G};loop();
+(function pv(){const c=$('#pv').getContext('2d');let p=0;setInterval(()=>{c.clearRect(0,0,140,120);c.save();c.scale(1.6,1.6);av(44,70,p+=.25,'walk',1,'#ff4fd8');c.restore()},50)})();
+
+/* ===== questions UI ===== */
+function openQ(i){qi=i;R=null;S.st='q';duck=.35;vl();rq();op('qm')}
+function rq(){const q=QS[qi],pts=[10,20,30][q.lv];let h=`<div class="hd"><b>${t('Question|Soal')} ${qi+1}/15</b><span class="bd b${q.lv}">${t(['EASY|MUDAH','MEDIUM|SEDANG','HARD|SULIT'][q.lv])} · ${pts} ${t('pts|poin')}</span></div><div class="ph">${t(q.ph)}</div><div class="reps"><div class="rp"><h4>👀 ${t('Macroscopic|Makroskopik')}</h4>${t(q.ma)}</div><div class="rp"><h4>⚛️ ${t('Microscopic|Mikroskopik')}</h4>${micro(q.m)}</div><div class="rp"><h4>🧪 ${t('Symbolic|Simbolik')}</h4><code>${q.sy}</code></div></div><p class="qq">${t(q.q)}</p>`;
+if(!R){if(q.ty=='mc')h+=q.o.map((o,i)=>`<button class="o" onclick="ans(${i})">${'ABCD'[i]}. ${esc(t(o))}</button>`).join('');
+else if(q.ty=='tf')h+=`<div class="c"><button class="g" onclick="ans(true)">✔ ${t('TRUE|BENAR')}</button><button style="background:var(--rd);box-shadow:0 4px 0 #8a1d34" onclick="ans(false)">✘ ${t('FALSE|SALAH')}</button></div>`;
+else h+=`<textarea id="ea" rows="3" placeholder="${t('Type your answer...|Ketik jawabanmu...')}"></textarea><div class="c"><button onclick="ans()">${t('Submit|Kirim')}</button></div>`}
+else{let ca=q.ty=='mc'?'ABCD'[q.a]+'. '+t(q.o[q.a]):q.ty=='tf'?t(q.a?'TRUE|BENAR':'FALSE|SALAH'):t(q.ex);h+=`<div class="fb ${R.ok?'y':'n'}"><h3>${R.ok?'✅ '+t('Correct!|Benar!'):'❌ '+t('Not quite.|Belum tepat.')} +${R.ok?pts:0} ${t('pts|poin')}</h3><p><b>${t('Answer key|Kunci jawaban')}:</b> ${esc(ca)}</p><p><b>${t('Explanation|Penjelasan')}:</b> ${esc(t(q.ex))}</p></div><div class="c"><button class="g" onclick="nx_()">${t('Continue ▶|Lanjut ▶')}</button></div>`}
+$('#qb').innerHTML=h}
+const nm_=s=>s.toLowerCase().replace(/\s/g,'').replace(/->|=>|→|⟶|=/g,'>').replace(/[⁺⁻²³⁰−–]/g,c=>({'⁺':'+','⁻':'-','²':'2','³':'3','⁰':'0','−':'-','–':'-'}[c])).replace(/[\^()]/g,'');
+function ans(v){if(R)return;const q=QS[qi];let ok;if(q.ty=='es'){const e=$('#ea').value.trim();if(!e){$('#ea').style.borderColor='#ff5c7a';return}const n=nm_(e);ok=(!q.h||n.includes(q.h))&&(!q.g||q.g.every(gp=>gp.some(k=>n.includes(k))))}else ok=v===q.a;
+R={ok};const pts=[10,20,30][q.lv];if(ok){S.score+=pts;S.ok++;sfx('ok')}else{S.no++;sfx('bad')}S.res.push(ok);hud();rq()}
+function nx_(){cl('qm');duck=1;vl();S.k++;S.st='play';P.x=OX[S.k-1]+34;if(S.k==5)sfx('lv');hud()}
+
+/* ===== results, leaderboard, certificate ===== */
+let DB=null,DL=null,ME=null,ALL=[];
+if(window.claude){claude.use('db').then(d=>DB=d).catch(()=>{});claude.use('downloads').then(d=>DL=d).catch(()=>{})}
+async function allScores(){let a=[];try{a=JSON.parse(ST('ea')||'[]')}catch(e){}
+if(DB){try{const s=await Promise.race([DB.collection('scores').get(),new Promise((_,j)=>setTimeout(j,8000))]);s.docs.forEach(d=>{const r=d.data();if(r&&typeof r.score=='number')a.push(r)})}catch(e){}}
+if(APPS_URL.startsWith('https')){try{const r=await Promise.race([fetch(APPS_URL),new Promise((_,j)=>setTimeout(j,10000))]);(await r.json()).forEach(x=>{if(x&&typeof x.score=='number')a.push(x)})}catch(e){}}
+const m={};a.forEach(r=>m[r.id]=r);return Object.values(m).sort((x,y)=>y.score-x.score||x.time-y.time)}
+async function endGame(){const tm_=Math.round((Date.now()-S.t0)/1000);ME={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),name,score:S.score,ok:S.ok,time:tm_,date:new Date().toISOString().slice(0,10)};
+let a=[];try{a=JSON.parse(ST('ea')||'[]')}catch(e){}a.push(ME);SS('ea',JSON.stringify(a.slice(-200)));
+if(DB){try{await DB.collection('scores').doc(ME.id).set(ME)}catch(e){}}
+if(APPS_URL.startsWith('https')){try{await fetch(APPS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(ME)})}catch(e){}}
+scr('end');ALL=await allScores();endv()}
+const fm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function lbHtml(){return`<table><tr><th>#</th><th>${t('Name|Nama')}</th><th>${t('Score|Skor')}</th><th>✅</th><th>⏱</th></tr>`+ALL.slice(0,15).map((r,i)=>`<tr${ME&&r.id==ME.id?' style="background:#2d3a9a"':''}><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${esc(r.name)}</td><td>${r.score}</td><td>${r.ok}/15</td><td>${fm(r.time)}</td></tr>`).join('')+'</table>'}
+function endv(){if(!ME)return;const rk=ALL.findIndex(r=>r.id==ME.id),cat=['🥇 JUARA 1 – FIRST PLACE','🥈 JUARA 2 – SECOND PLACE','🥉 JUARA 3 – THIRD PLACE'][rk]||'Certificate of Participation';ME.cat=rk<3&&rk>=0?rk:3;
+$('#rs').innerHTML=`<h3>${esc(ME.name)}</h3><p style="font-size:26px">⭐ ${ME.score} / 300</p><p>✅ ${ME.ok} ${t('correct|benar')} · ❌ ${15-ME.ok} ${t('wrong|salah')} · ⏱ ${fm(ME.time)}</p><p><b>${cat}</b> (${t('rank|peringkat')} #${rk+1} ${t('of|dari')} ${ALL.length})</p>`;
+const h=[[1,'#c0c0c0',130],[0,'#ffd93d',170],[2,'#cd7f32',100]];$('#pod').innerHTML=h.map(([i,c,ht])=>{const r=ALL[i];return`<div style="height:${ht}px;background:${c};color:#111">${['🥇','🥈','🥉'][i]}<br>${r?esc(r.name):'-'}<br>${r?r.score:''}</div>`}).join('');
+$('#lt').innerHTML=lbHtml();$('#ln').textContent=(DB||APPS_URL.startsWith('https'))?t('Shared leaderboard (all players).|Papan peringkat bersama (semua pemain).'):t('Saved on this device only (sign in to claude.ai to share the class leaderboard).|Tersimpan di perangkat ini saja (masuk ke claude.ai untuk papan peringkat kelas bersama).');cert()}
+async function showLB(){ALL=await allScores();$('#lt2').innerHTML=lbHtml();op('lbm')}
+function cert(){const c=$('#cert'),x=c.getContext('2d'),W=1000,H=700,k=ME.cat,col=['#ffd93d','#d8dde8','#e0904a','#00e5ff'][k],g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0b1030');g.addColorStop(1,'#2a1a7a');x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle=col;x.lineWidth=8;x.strokeRect(24,24,W-48,H-48);x.lineWidth=2;x.strokeRect(40,40,W-80,H-80);
+x.fillStyle='#ffffff14';for(let i=0;i<14;i++){x.beginPath();x.arc(80+i*70,640,26,0,7);x.fill()}x.textAlign='center';x.fillStyle=col;x.font='bold 54px Georgia,serif';x.fillText('CERTIFICATE OF ACHIEVEMENT',W/2,130);
+x.fillStyle='#fff';x.font='22px sans-serif';x.fillText(t('Presented to|Diberikan kepada'),W/2,190);x.fillStyle='#00e5ff';x.font='bold 56px Georgia,serif';x.fillText(ME.name,W/2,265);x.fillStyle='#fff';x.font='22px sans-serif';x.fillText(t('For participating in and completing the chemistry learning game|Atas partisipasinya dalam menyelesaikan permainan edukasi kimia'),W/2,325);
+x.fillStyle='#ff4fd8';x.font='bold 46px sans-serif';x.fillText('ELECTRON ADVENTURE',W/2,385);x.fillStyle='#fff';x.font='22px sans-serif';x.fillText(t('Topic: Electron Release (Pelepasan Elektron)|Materi: Pelepasan Elektron'),W/2,425);
+x.fillStyle=col;x.font='bold 34px sans-serif';x.fillText(['🥇 First Place – Juara 1','🥈 Second Place – Juara 2','🥉 Third Place – Juara 3','Certificate of Participation'][k],W/2,495);
+x.fillStyle='#fff';x.font='22px sans-serif';x.fillText(`${t('Final score|Skor akhir')}: ${ME.score}/300  ·  ${t('Correct answers|Jawaban benar')}: ${ME.ok}/15`,W/2,545);x.fillText(`${t('Date|Tanggal')}: ${ME.date}  ·  ${t('Time|Waktu')}: ${fm(ME.time)}`,W/2,585)}
+async function dl(){const c=$('#cert');c.toBlob(async b=>{try{if(!DL)throw 0;await DL.save({filename:'certificate-'+ME.name.replace(/[^\w-]/g,'_')+'.png',data:b})}catch(e){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='certificate.png';a.click()}},'image/png')}
+al();
+</script></body></html>
